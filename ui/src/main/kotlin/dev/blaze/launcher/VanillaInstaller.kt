@@ -51,7 +51,7 @@ class VanillaInstaller(
                     async(Dispatchers.IO) {
                         gate.withPermit {
                             val target = File(librariesDir, artifact.relativePath)
-                            if (!target.isFile || (artifact.sha1 != null && !sha1Matches(target, artifact.sha1))) {
+                            if (!target.isFile || artifact.sha1?.let { expected -> !sha1Matches(target, expected) } == true) {
                                 downloader.download(artifact.url, target, artifact.sha1)
                             }
                         }
