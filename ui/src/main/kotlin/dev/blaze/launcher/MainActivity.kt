@@ -14,7 +14,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.*\nimport kotlinx.coroutines.launch
+import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -79,7 +80,14 @@ private fun BlazeApp(appFiles: File) {
             Box(Modifier.fillMaxSize().padding(padding)) {
                 when (page) {
                     "Home" -> HomeScreen(selectedVersion, { page = "Settings" }, { page = "Versions" }, { page = "Mods" }, gameDir)
-                    "Versions" -> VersionsScreen(versions, loadingVersions, versionError, query, { query = it }, selectedVersion, { selectedVersion = it }, installing, installStatus, installError) { version ->\n                        scope.launch {\n                            installing = true; installError = null; installStatus = "Preparing installation…"\n                            try { VanillaInstaller().install(version, gameDir) { installStatus = it }; installStatus = "Installed files for ${version.id}" }\n                            catch (t: Throwable) { installError = t.message ?: "Installation failed" }\n                            finally { installing = false }\n                        }\n                    }
+                    "Versions" -> VersionsScreen(versions, loadingVersions, versionError, query, { query = it }, selectedVersion, { selectedVersion = it }, installing, installStatus, installError) { version ->
+                        scope.launch {
+                            installing = true; installError = null; installStatus = "Preparing installation…"
+                            try { VanillaInstaller().install(version, gameDir) { installStatus = it }; installStatus = "Installed files for ${version.id}" }
+                            catch (t: Throwable) { installError = t.message ?: "Installation failed" }
+                            finally { installing = false }
+                        }
+                    }
                     "Mods" -> ContentScreen("Mods & Packs", "Manage your game add-ons", gameDir, "mods", "JAR / ZIP")
                     "Worlds" -> ContentScreen("Your Worlds", "World saves stored by Blaze", gameDir, "saves", "Minecraft worlds")
                     "Controls" -> ControlsScreen()
@@ -110,7 +118,8 @@ private fun HomeScreen(selectedVersion: String, onSetup: () -> Unit, onVersions:
                     Spacer(Modifier.weight(1f))
                     Text("PREVIEW", color = Lime, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.background(Color(0x332C4725), RoundedCornerShape(20.dp)).padding(horizontal = 10.dp, vertical = 5.dp))
                 }
-                Text("Your next\nadventure starts here.", color = Color.White, fontSize = 29.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Your next
+adventure starts here.", color = Color.White, fontSize = 29.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
                 Text("A clean home for your Java worlds, versions and add-ons.", color = Color(0xFFC0CCDA), fontSize = 13.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
