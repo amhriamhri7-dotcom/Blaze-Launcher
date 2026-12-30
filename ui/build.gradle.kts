@@ -7,5 +7,5 @@ android { namespace = "dev.blaze.launcher"; compileSdk = 35
 kotlin { jvmToolchain(17) }
 dependencies {
  implementation(project(":core")); implementation(project(":auth")); implementation(project(":versions")); implementation(project(":download")); implementation(project(":launch")); implementation(project(":mods")); implementation(project(":worlds")); implementation(project(":controls"))
- implementation(platform(libs.androidx.compose.bom)); implementation(libs.androidx.core.ktx); implementation(libs.androidx.activity.compose); implementation(libs.androidx.compose.ui); implementation(libs.androidx.compose.material3); implementation(libs.androidx.lifecycle.runtime.ktx); debugImplementation(libs.androidx.compose.ui.tooling)
+ implementation("com.squareup.okhttp3:okhttp:4.12.0"); implementation(platform(libs.androidx.compose.bom)); implementation(libs.androidx.core.ktx); implementation(libs.androidx.activity.compose); implementation(libs.androidx.compose.ui); implementation(libs.androidx.compose.material3); implementation(libs.androidx.lifecycle.runtime.ktx); debugImplementation(libs.androidx.compose.ui.tooling)
 }
