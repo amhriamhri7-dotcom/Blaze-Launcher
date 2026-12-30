@@ -14,7 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.*\nimport kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -49,6 +49,10 @@ private fun BlazeApp(appFiles: File) {
     var loadingVersions by remember { mutableStateOf(false) }
     var versionError by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
+    var installing by remember { mutableStateOf(false) }
+    var installStatus by remember { mutableStateOf<String?>(null) }
+    var installError by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     val gameDir = remember(appFiles) { File(appFiles, "minecraft") }
 
     LaunchedEffect(page) {
@@ -75,7 +79,7 @@ private fun BlazeApp(appFiles: File) {
             Box(Modifier.fillMaxSize().padding(padding)) {
                 when (page) {
                     "Home" -> HomeScreen(selectedVersion, { page = "Settings" }, { page = "Versions" }, { page = "Mods" }, gameDir)
-                    "Versions" -> VersionsScreen(versions, loadingVersions, versionError, query, { query = it }, selectedVersion, { selectedVersion = it })
+                    "Versions" -> VersionsScreen(versions, loadingVersions, versionError, query, { query = it }, selectedVersion, { selectedVersion = it }, installing, installStatus, installError) { version ->\n                        scope.launch {\n                            installing = true; installError = null; installStatus = "Preparing installation…"\n                            try { VanillaInstaller().install(version, gameDir) { installStatus = it }; installStatus = "Installed files for ${version.id}" }\n                            catch (t: Throwable) { installError = t.message ?: "Installation failed" }\n                            finally { installing = false }\n                        }\n                    }
                     "Mods" -> ContentScreen("Mods & Packs", "Manage your game add-ons", gameDir, "mods", "JAR / ZIP")
                     "Worlds" -> ContentScreen("Your Worlds", "World saves stored by Blaze", gameDir, "saves", "Minecraft worlds")
                     "Controls" -> ControlsScreen()
@@ -151,7 +155,7 @@ private fun QuickCard(symbol: String, title: String, subtitle: String, modifier:
 }
 
 @Composable
-private fun VersionsScreen(versions: List<GameVersion>, loading: Boolean, error: String?, query: String, onQuery: (String) -> Unit, selected: String, onSelect: (String) -> Unit) {
+private fun VersionsScreen(versions: List<GameVersion>, loading: Boolean, error: String?, query: String, onQuery: (String) -> Unit, selected: String, onSelect: (String) -> Unit, installing: Boolean, installStatus: String?, installError: String?, onInstall: (GameVersion) -> Unit) {
     val filtered = versions.filter { it.id.contains(query, true) }
     Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ScreenHeading("Game Versions", "Choose a Minecraft version")
@@ -174,7 +178,15 @@ private fun VersionsScreen(versions: List<GameVersion>, loading: Boolean, error:
                 }
             }
         }
-        Text("Selection is saved in this screen only. Game downloading and launching are not implemented yet.", color = Muted, fontSize = 11.sp)
+        val selectedBuild = versions.firstOrNull { it.id == selected }
+        Button(onClick = { selectedBuild?.let(onInstall) }, enabled = selectedBuild != null && !installing,
+            modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = Ink)) {
+            if (installing) CircularProgressIndicator(Modifier.size(18.dp), color = Ink, strokeWidth = 2.dp)
+            else Text("INSTALL SELECTED VERSION", fontWeight = FontWeight.ExtraBold)
+        }
+        installStatus?.let { Text(it, color = Cyan, fontSize = 11.sp) }
+        installError?.let { Text(it, color = Color(0xFFFF8B8B), fontSize = 11.sp) }
+        Text("This downloads and verifies Mojang's client, common libraries and assets. Android Java runtime and graphics renderer are still required to launch the game.", color = Muted, fontSize = 11.sp)
     }
 }
 
