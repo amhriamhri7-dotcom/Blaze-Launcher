@@ -118,8 +118,7 @@ private fun HomeScreen(selectedVersion: String, onSetup: () -> Unit, onVersions:
                     Spacer(Modifier.weight(1f))
                     Text("PREVIEW", color = Lime, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.background(Color(0x332C4725), RoundedCornerShape(20.dp)).padding(horizontal = 10.dp, vertical = 5.dp))
                 }
-                Text("Your next
-adventure starts here.", color = Color.White, fontSize = 29.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
+                Text("Your next adventure starts here.", color = Color.White, fontSize = 29.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold)
                 Text("A clean home for your Java worlds, versions and add-ons.", color = Color(0xFFC0CCDA), fontSize = 13.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
