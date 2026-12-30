@@ -19,7 +19,16 @@ class VerifiedDownloader(private val http:OkHttpClient=OkHttpClient()) {
                 body.byteStream().use { input -> temp.outputStream().use { output -> input.copyTo(output) } }
             }
             if(expectedSha1!=null) {
-                val digest=MessageDigest.getInstance("SHA-1").digest(temp.readBytes()).joinToString("") { "%02x".format(it) }
+                val sha1 = MessageDigest.getInstance("SHA-1")
+                temp.inputStream().buffered().use { input ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        sha1.update(buffer, 0, count)
+                    }
+                }
+                val digest = sha1.digest().joinToString("") { "%02x".format(it) }
                 check(digest.equals(expectedSha1,ignoreCase=true)) { "SHA-1 mismatch for $url" }
             }
             check(temp.renameTo(destination)) { "Could not move verified download into place" }
