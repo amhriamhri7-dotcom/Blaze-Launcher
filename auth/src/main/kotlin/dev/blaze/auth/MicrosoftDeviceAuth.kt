@@ -2,6 +2,7 @@ package dev.blaze.auth
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
 import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -20,15 +21,16 @@ class MicrosoftDeviceAuth(private val clientId: String, private val http: OkHttp
     }
     suspend fun pollToken(code: DeviceCode): OAuthToken = withContext(Dispatchers.IO) {
         val until = System.currentTimeMillis() + code.expiresInSeconds * 1000
+        var pollInterval = code.intervalSeconds.coerceAtLeast(5)
         while (System.currentTimeMillis() < until) {
             val body=FormBody.Builder().add("grant_type","urn:ietf:params:oauth:grant-type:device_code").add("client_id",clientId).add("device_code",code.deviceCode).build()
             val req=Request.Builder().url("https://login.microsoftonline.com/consumers/oauth2/v2.0/token").post(body).build()
             http.newCall(req).execute().use { r ->
                 val raw=r.body?.string().orEmpty(); val j=JSONObject(raw)
                 if (r.isSuccessful) return@withContext OAuthToken(j.getString("access_token"),j.optString("refresh_token").takeIf { it.isNotBlank() },j.optLong("expires_in"))
-                when(j.optString("error")) { "authorization_pending" -> Unit; "slow_down" -> Thread.sleep((code.intervalSeconds+5)*1000); else -> error("Microsoft sign-in failed: ${j.optString("error_description",j.optString("error"))}") }
+                when(j.optString("error")) { "authorization_pending" -> Unit; "slow_down" -> pollInterval = (pollInterval + 5).coerceAtMost(60); else -> error("Microsoft sign-in failed: ${j.optString("error_description",j.optString("error"))}") }
             }
-            Thread.sleep(code.intervalSeconds.coerceAtLeast(5)*1000)
+            delay(pollInterval * 1000)
         }
         error("Microsoft device code expired")
     }
