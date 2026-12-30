@@ -1,27 +1,18 @@
 # Blaze Launcher
 
-An Android launcher foundation for Minecraft: Java Edition, built with Kotlin and Jetpack Compose.
+Android launcher project for Minecraft: Java Edition, written in Kotlin with Jetpack Compose.
 
 ## Modules
+`core` shared models; `auth` Microsoft/Xbox/Minecraft sign-in; `versions` Mojang and loader metadata; `download` verified artifacts and asset indexes; `launch` argument and process primitives; `mods` content folders; `worlds` local saves; `controls` touch profiles; `ui` Android app.
 
-- `:core`: shared domain models, result types, and dispatchers
-- `:auth`: Microsoft/Xbox/Minecraft authentication
-- `:versions`: Minecraft version and loader metadata
-- `:download`: libraries, assets, and Java runtime downloads
-- `:launch`: JVM argument construction and launch integration
-- `:mods`: mods, resource packs, and shaders
-- `:worlds`: local world/save management
-- `:controls`: touch and gamepad controls
-- `:ui`: Android application and Compose interface
-
-## Build requirements
-
-- Android Studio
+## Build
 - JDK 17
 - Android SDK Platform 35
+- Run `gradle :ui:assembleDebug` or open the project in Android Studio.
 
-## Status
+GitHub Actions builds a debug APK and publishes it as a workflow artifact.
 
-This commit establishes the Gradle multi-module layout and the first shared core types. It is not yet a playable launcher. Authentication, metadata resolution, verified downloads, Android-compatible Java runtimes, native renderer integration, and end-to-end launch testing are subsequent implementation stages.
+## Current implementation status
+Implemented foundations include Microsoft device-code OAuth polling, Xbox/XSTS/Minecraft token exchange, profile retrieval, Mojang version manifest/detail parsing, Fabric/Quilt metadata discovery, SHA-1 verified downloads, asset-index parsing, rule-filtered library artifact discovery, JVM process argument primitives, local mods/resource-pack/shader-pack folder management, world listing/backup, and touch-control profile models.
 
-A working Minecraft Java launcher on Android requires a compatible JVM and native graphics/runtime components; the Android UI alone is not sufficient.
+**Not yet a complete playable launcher.** Forge/OptiFine/LiteLoader installer patching, full Mojang argument/rule handling, Java runtime provisioning and Android ABI adaptation, native library extraction/relocation, LWJGL + GL4ES/VirGL/Zink renderer integration, persistent Room database, WorkManager download orchestration, secure credential storage, and device-level end-to-end launch tests remain to be implemented. The JVM process adapter is not sufficient by itself to launch Minecraft on Android. Do not enter real account credentials into debug builds.
